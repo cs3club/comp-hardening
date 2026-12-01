@@ -1,0 +1,39 @@
+---
+# SELinux booleans and contexts for file services
+
+- name: Set SELinux boolean for Samba home directories
+  ansible.posix.seboolean:
+    name: samba_enable_home_dirs
+    state: true
+    persistent: true
+
+- name: Set SELinux boolean for Samba sharing home directories
+  ansible.posix.seboolean:
+    name: samba_share_fusefs
+    state: false
+    persistent: true
+
+- name: Set SELinux context for Samba shares
+  community.general.sefcontext:
+    target: "/srv/samba(/.*)?"
+    setype: samba_share_t
+    state: present
+  notify: Restore SELinux contexts for Samba
+
+- name: Set SELinux context for FTP directory
+  community.general.sefcontext:
+    target: "/srv/ftp(/.*)?"
+    setype: public_content_rw_t
+    state: present
+  notify: Restore SELinux contexts for FTP
+
+- name: Set SELinux boolean for FTP read/write
+  ansible.posix.seboolean:
+    name: ftpd_full_access
+    state: true
+    persistent: true
+
+- name: Ensure SELinux is enforcing
+  ansible.posix.selinux:
+    policy: targeted
+    state: enforcing

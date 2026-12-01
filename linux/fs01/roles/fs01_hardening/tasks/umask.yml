@@ -1,0 +1,14 @@
+---
+- name: Set secure umask in /etc/profile
+  ansible.builtin.lineinfile:
+    path: /etc/profile
+    regexp: '^umask'
+    line: 'umask {{ secure_umask }}'
+    state: present
+
+- name: Set secure umask in /etc/bashrc
+  ansible.builtin.lineinfile:
+    path: /etc/bashrc
+    regexp: '^[[:space:]]*umask'
+    line: '    umask {{ secure_umask }}'
+    state: present

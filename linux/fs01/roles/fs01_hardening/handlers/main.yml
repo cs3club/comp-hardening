@@ -1,0 +1,26 @@
+
+---
+- name: Restore SELinux contexts for Samba
+  ansible.builtin.command: restorecon -Rv /srv/samba
+
+- name: Restore SELinux contexts for FTP
+  ansible.builtin.command: restorecon -Rv /srv/ftp
+
+- name: Restart vsftpd
+  ansible.builtin.service:
+    name: vsftpd
+    state: restarted
+
+- name: Restart SSH
+  ansible.builtin.service:
+    name: sshd
+    state: restarted
+
+- name: Restart auditd
+  ansible.builtin.command: service auditd restart
+  become: true
+
+- name: Restart fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: restarted

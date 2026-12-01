@@ -1,0 +1,105 @@
+---
+# vars/main.yml
+# Non-secret variables for this project.
+# All tunable values live here — never hardcoded in tasks.
+
+domain: "yabe.corp"
+internal_network: "10.30.0.0/16"
+
+#--------------- FTP ---------------
+ftp_pasv_min_port: 40000
+ftp_pasv_max_port: 40100
+
+#-------------- CA -----------------
+ca_root_dir: "/etc/pki/rootca"
+ca_root_cert: "/etc/pki/rootca/certs/root.crt"
+ca_step_dir: "/etc/step-ca"
+ca_port: 9000
+ca_allowed_network: "{{ internal_network }}"
+ca_provisioner: "admin"
+
+#-------------- SSH ----------------
+ssh_allowed_users: "sdavis ansible_svc"
+ssh_max_auth_tries: 3
+ssh_login_grace_time: 20
+ssh_client_alive_interval: 300
+ssh_client_alive_count_max: 2
+
+#------------ SYSCTL --------------
+sysctl_settings:
+  - { name: 'net.ipv4.ip_forward', value: '0' }
+  - { name: 'net.ipv4.conf.all.accept_redirects', value: '0' }
+  - { name: 'net.ipv4.conf.default.accept_redirects', value: '0' }
+  - { name: 'net.ipv4.conf.all.send_redirects', value: '0' }
+  - { name: 'net.ipv4.conf.all.accept_source_route', value: '0' }
+  - { name: 'net.ipv4.conf.default.accept_source_route', value: '0' }
+  - { name: 'net.ipv4.tcp_syncookies', value: '1' }
+  - { name: 'net.ipv4.conf.all.log_martians', value: '1' }
+  - { name: 'net.ipv4.icmp_echo_ignore_broadcasts', value: '1' }
+  - { name: 'net.ipv4.icmp_ignore_bogus_error_responses', value: '1' }
+  - { name: 'fs.suid_dumpable', value: '0' }
+  - { name: 'net.ipv6.conf.all.disable_ipv6', value: '1' }
+  - { name: 'net.ipv6.conf.default.disable_ipv6', value: '1' }
+
+#---------- PASSWORD POLICY ----------
+password_policy_settings:
+  - { regexp: '^#?minlen', line: 'minlen = 12' }
+  - { regexp: '^#?dcredit', line: 'dcredit = -1' }
+  - { regexp: '^#?ucredit', line: 'ucredit = -1' }
+  - { regexp: '^#?lcredit', line: 'lcredit = -1' }
+  - { regexp: '^#?ocredit', line: 'ocredit = -1' }
+  - { regexp: '^#?maxrepeat', line: 'maxrepeat = 3' }
+
+password_aging_settings:
+  - { regexp: '^PASS_MAX_DAYS', line: 'PASS_MAX_DAYS 90' }
+  - { regexp: '^PASS_MIN_DAYS', line: 'PASS_MIN_DAYS 7' }
+  - { regexp: '^PASS_WARN_AGE', line: 'PASS_WARN_AGE 14' }
+
+#---------- DISABLED SERVICES ----------
+disabled_services:
+  - avahi-daemon
+  - cups
+  - bluetooth
+  - rpcbind
+  - postfix
+
+#-------------- FILESYSTEM -------------
+sticky_bit_dirs:
+  - /srv/samba/admin
+  - /srv/samba/staff
+  - /srv/ftp/vendors
+
+#-------------- FAIL2BAN --------------
+fail2ban_bantime: 3600
+fail2ban_findtime: 600
+fail2ban_maxretry: 3
+
+#--------------- BANNER ---------------
+banner_company: "Yabe Corporation"
+
+#--------------- UMASK ----------------
+secure_umask: "027"
+
+#----------- ACCOUNT POLICY -----------
+account_inactive_days: 30
+
+#------------- LOGROTATE --------------
+logrotate_keep_weeks: 4
+
+#------------- PACKAGES ---------------
+removed_packages:
+  - telnet
+  - rsh
+  - rsh-server
+  - ypbind
+  - ypserv
+  - tftp
+  - tftp-server
+  - talk
+  - talk-server
+  - xinetd
+
+#--------------- CRON ----------------
+cron_allowed_users:
+  - sdavis
+  - ansible_svc

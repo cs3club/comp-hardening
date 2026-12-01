@@ -1,0 +1,84 @@
+---
+- name: Add ca.yabe.corp to hosts file for local resolution
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    line: "127.0.0.1 ca.yabe.corp"
+    state: present
+  # TODO: Remove when Windows team creates DNS record on DC01
+
+# Request TLS cert from Step CA for FTPS
+
+- name: Create directory for FTP certificates
+  ansible.builtin.file:
+    path: /etc/vsftpd/certs
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+
+- name: Check if FTPS cert exists
+  ansible.builtin.stat:
+    path: /etc/vsftpd/certs/vsftpd.crt
+  register: ftps_cert
+
+- name: Request cert from Step CA
+  ansible.builtin.command: >
+    /usr/local/bin/step ca certificate
+    "{{ ansible_facts['hostname'] }}.yabe.corp"
+    /etc/vsftpd/certs/vsftpd.crt
+    /etc/vsftpd/certs/vsftpd.key
+    --ca-url=https://ca.yabe.corp:9000
+    --root={{ ca_root_cert }}
+    --provisioner={{ ca_provisioner }}
+    --provisioner-password-file={{ ca_step_dir }}/password
+  when: not ftps_cert.stat.exists
+  notify: Restart vsftpd
+
+- name: Set cert permissions
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    mode: '0600'
+  loop:
+    - /etc/vsftpd/certs/vsftpd.crt
+    - /etc/vsftpd/certs/vsftpd.key
+
+- name: Enable FTPS in vsftpd config
+  ansible.builtin.lineinfile:
+    path: /etc/vsftpd/vsftpd.conf
+    line: "{{ item }}"
+    state: present
+  loop:
+    - "ssl_enable=YES"
+    - "implicit_ssl=YES"
+    - "listen_port=990"
+    - "rsa_cert_file=/etc/vsftpd/certs/vsftpd.crt"
+    - "rsa_private_key_file=/etc/vsftpd/certs/vsftpd.key"
+    - "ssl_tlsv1=YES"
+    - "ssl_sslv2=NO"
+    - "ssl_sslv3=NO"
+  notify: Restart vsftpd
+
+- name: Open FTPS port 990 in firewall
+  ansible.builtin.firewalld:
+    rich_rule: "rule family='ipv4' source address='{{ internal_network }}' port port='990' protocol='tcp' accept"
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Set up cert auto-renewal cron job
+  ansible.builtin.cron:
+    name: "Renew FTPS certificate"
+    minute: "0"
+    hour: "0"
+    job: "/usr/local/bin/step ca renew /etc/vsftpd/certs/vsftpd.crt /etc/vsftpd/certs/vsftpd.key --force --ca-url=https://ca.yabe.corp:9000 --root={{ ca_root_cert }} && systemctl restart vsftpd"
+    user: root
+    state: present
+
+- name: Remove plain FTP from firewall
+  ansible.builtin.firewalld:
+    service: ftp
+    permanent: true
+    state: disabled
+    immediate: true

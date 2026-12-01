@@ -1,0 +1,30 @@
+# Hardening audit rules for FS01
+
+# Log all authentication events
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/sudoers -p wa -k sudoers
+
+# Log SSH config changes
+-w /etc/ssh/sshd_config -p wa -k sshd_config
+
+# Log Samba config changes
+-w /etc/samba/smb.conf -p wa -k samba_config
+
+# Log NFS config changes
+-w /etc/exports -p wa -k nfs_config
+
+# Log vsftpd config changes
+-w /etc/vsftpd/vsftpd.conf -p wa -k vsftpd_config
+
+# Log CA cert directory
+-w {{ ca_root_dir }} -p wa -k ca_files
+
+# Log privilege escalation
+-w /bin/su -p x -k privilege_escalation
+-w /usr/bin/sudo -p x -k privilege_escalation
+
+# Log failed login attempts
+-w /var/log/faillog -p wa -k logins
+-w /var/log/lastlog -p wa -k logins

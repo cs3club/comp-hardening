@@ -1,0 +1,12 @@
+---
+- name: FS01 Hardening
+  hosts: fs01
+  become: true
+  gather_facts: true
+  environment:
+    SOPS_AGE_KEY_FILE: "{{ lookup('env', 'HOME') }}/.config/sops/age/keys.txt"
+  vars_files:
+    - vars/main.yml
+  roles:
+    - role: fs01_hardening
+      tags: [fs01, hardening]
