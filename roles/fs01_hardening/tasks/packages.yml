@@ -1,0 +1,6 @@
+---
+- name: Remove unnecessary packages
+  ansible.builtin.dnf:
+    name: "{{ removed_packages }}"
+    state: absent
+  ignore_errors: true

@@ -1,0 +1,60 @@
+---
+- ansible.builtin.import_tasks: firewall.yml
+  tags: [firewall, hardening]
+
+- ansible.builtin.import_tasks: selinux.yml
+  tags: [selinux, hardening]
+
+- ansible.builtin.import_tasks: ftps.yml
+  tags: [ftps, hardening]
+
+- ansible.builtin.import_tasks: ssh_hardening.yml
+  tags: [ssh, hardening]
+
+- ansible.builtin.import_tasks: sysctl_hardening.yml
+  tags: [sysctl, hardening]
+
+- ansible.builtin.import_tasks: password_policy.yml
+  tags: [password, hardening]
+
+- ansible.builtin.import_tasks: auditd.yml
+  tags: [auditd, hardening]
+
+- ansible.builtin.import_tasks: services.yml
+  tags: [services, hardening]
+
+- ansible.builtin.import_tasks: filesystem.yml
+  tags: [filesystem, hardening]
+
+- ansible.builtin.import_tasks: fail2ban.yml
+  tags: [fail2ban, hardening]
+
+- ansible.builtin.import_tasks: banner.yml
+  tags: [banner, hardening]
+
+- ansible.builtin.import_tasks: umask.yml
+  tags: [umask, hardening]
+
+- ansible.builtin.import_tasks: su_restrict.yml
+  tags: [su, hardening]
+
+- ansible.builtin.import_tasks: inactive_accounts.yml
+  tags: [accounts, hardening]
+
+- ansible.builtin.import_tasks: usb.yml
+  tags: [usb, hardening]
+
+- ansible.builtin.import_tasks: logrotate.yml
+  tags: [logrotate, hardening]
+
+- ansible.builtin.import_tasks: packages.yml
+  tags: [packages, hardening]
+
+- ansible.builtin.import_tasks: auto_update.yml
+  tags: [updates, hardening]
+
+- ansible.builtin.import_tasks: coredump.yml
+  tags: [coredump, hardening]
+
+- ansible.builtin.import_tasks: cron.yml
+  tags: [cron, hardening]

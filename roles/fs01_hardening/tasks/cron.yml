@@ -1,0 +1,13 @@
+---
+- name: Create cron.allow with authorized users
+  ansible.builtin.template:
+    src: cron.allow.j2
+    dest: /etc/cron.allow
+    owner: root
+    group: root
+    mode: '0600'
+
+- name: Remove cron.deny if exists
+  ansible.builtin.file:
+    path: /etc/cron.deny
+    state: absent

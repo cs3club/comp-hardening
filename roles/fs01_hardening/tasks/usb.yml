@@ -1,0 +1,17 @@
+---
+- name: Disable USB storage module
+  ansible.builtin.copy:
+    content: "install usb-storage /bin/true\n"
+    dest: /etc/modprobe.d/usb-storage.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Blacklist USB storage
+  ansible.builtin.lineinfile:
+    path: /etc/modprobe.d/blacklist.conf
+    line: "blacklist usb-storage"
+    create: true
+    owner: root
+    group: root
+    mode: '0644'

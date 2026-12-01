@@ -1,0 +1,16 @@
+---
+- name: Restrict core dumps in limits.conf
+  ansible.builtin.lineinfile:
+    path: /etc/security/limits.conf
+    line: "{{ item }}"
+    state: present
+  loop:
+    - "* hard core 0"
+    - "* soft core 0"
+
+- name: Disable core dumps in sysctl
+  ansible.posix.sysctl:
+    name: kernel.core_pattern
+    value: "/dev/null"
+    state: present
+    reload: true

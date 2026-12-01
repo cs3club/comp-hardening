@@ -1,0 +1,32 @@
+/var/log/samba/*.log {
+    weekly
+    rotate {{ logrotate_keep_weeks }}
+    compress
+    delaycompress
+    missingok
+    notifempty
+    postrotate
+        /usr/bin/killall -HUP smbd
+    endscript
+}
+
+/var/log/vsftpd.log {
+    weekly
+    rotate {{ logrotate_keep_weeks }}
+    compress
+    delaycompress
+    missingok
+    notifempty
+}
+
+/var/log/audit/audit.log {
+    weekly
+    rotate {{ logrotate_keep_weeks }}
+    compress
+    delaycompress
+    missingok
+    notifempty
+    postrotate
+        service auditd restart
+    endscript
+}

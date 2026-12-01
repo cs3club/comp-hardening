@@ -1,0 +1,44 @@
+---
+# Restrict all services to internal network only
+
+- name: Allow SSH from internal network only
+  ansible.builtin.firewalld:
+    rich_rule: "rule family='ipv4' source address='{{ internal_network }}' service name='ssh' accept"
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Restrict Samba to internal network only
+  ansible.builtin.firewalld:
+    rich_rule: "rule family='ipv4' source address='{{ internal_network }}' service name='samba' accept"
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Restrict NFS to internal network only
+  ansible.builtin.firewalld:
+    rich_rule: "rule family='ipv4' source address='{{ internal_network }}' service name='nfs' accept"
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Restrict FTP to internal network only
+  ansible.builtin.firewalld:
+    rich_rule: "rule family='ipv4' source address='{{ internal_network }}' service name='ftp' accept"
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Restrict FTP passive ports to internal network only
+  ansible.builtin.firewalld:
+    rich_rule: "rule family='ipv4' source address='{{ internal_network }}' port port='{{ ftp_pasv_min_port }}-{{ ftp_pasv_max_port }}' protocol='tcp' accept"
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Restrict Step CA to internal network only
+  ansible.builtin.firewalld:
+    rich_rule: "rule family='ipv4' source address='{{ internal_network }}' port port='{{ ca_port }}' protocol='tcp' accept"
+    permanent: true
+    state: enabled
+    immediate: true

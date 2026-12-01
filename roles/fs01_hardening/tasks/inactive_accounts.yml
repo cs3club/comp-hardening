@@ -1,0 +1,11 @@
+---
+- name: Set inactive account lockout period
+  ansible.builtin.command: useradd -D -f {{ account_inactive_days }}
+  changed_when: false
+
+- name: Set account expiry in login.defs
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: '^#?INACTIVE'
+    line: 'INACTIVE {{ account_inactive_days }}'
+    state: present

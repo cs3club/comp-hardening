@@ -1,0 +1,8 @@
+---
+- name: Disable unused services
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop: "{{ disabled_services }}"
+  ignore_errors: true

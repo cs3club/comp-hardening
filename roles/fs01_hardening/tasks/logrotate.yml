@@ -1,0 +1,8 @@
+---
+- name: Deploy logrotate config for service logs
+  ansible.builtin.template:
+    src: logrotate.j2
+    dest: /etc/logrotate.d/yabe-services
+    owner: root
+    group: root
+    mode: '0644'
